@@ -3,92 +3,73 @@
 use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 
 /*
 |--------------------------------------------------------------------------
 | CONTROLLER
 |--------------------------------------------------------------------------
 */
-
+use App\Http\Controllers\LaporanVanSalesController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DistribusiController;
+use App\Http\Controllers\admin\AdminDashboardController;
+use App\Http\Controllers\StaffController;
+use App\Http\Controllers\VanSalesController;
+use App\Http\Controllers\StokController;
 use App\Http\Controllers\BarangMasukPabrikController;
 use App\Http\Controllers\BarangMasukVanSalesController;
 use App\Http\Controllers\BarangKeluarDistribusiController;
-use App\Http\Controllers\StokController;
-use App\Http\Controllers\VanSalesController;
+use App\Http\Controllers\BarangKeluarPabrikController;
 
 /*
 |--------------------------------------------------------------------------
 | WELCOME
 |--------------------------------------------------------------------------
 */
-
 Route::get('/', function () {
-
     return redirect('/login');
-
 });
 
 /*
 |--------------------------------------------------------------------------
-| AUTH
+| GUEST (TIDAK LOGIN)
 |--------------------------------------------------------------------------
 */
-
 Route::middleware('guest')->group(function () {
-
-    /*
-    |--------------------------------------------------------------------------
-    | LOGIN PAGE
-    |--------------------------------------------------------------------------
-    */
-
     Route::get('/login', function () {
-
         return view('auth.login');
-
     })->name('login');
 
-    /*
-    |--------------------------------------------------------------------------
-    | LOGIN PROCESS
-    |--------------------------------------------------------------------------
-    */
-
     Route::post('/login', function (Request $request) {
-
-        $credentials = $request->validate([
-
-            'email'    => ['required', 'email'],
-            'password' => ['required']
-
+        $request->validate([
+            'nik'      => 'required',
+            'password' => 'required'
         ]);
 
-        if (Auth::attempt($credentials, $request->remember)) {
+        $user = \App\Models\User::where('nik', $request->nik)->first();
 
-            $request->session()->regenerate();
-
-            return redirect()->intended(route('dashboard'));
+        if (!$user) {
+            return back()->with('error', 'NIK tidak ditemukan');
         }
 
-        return back()->with(
-            'error',
-            'Email atau Password salah'
-        );
+        if (!Hash::check($request->password, $user->password)) {
+            return back()->with('error', 'Password salah');
+        }
 
+        Auth::login($user, $request->remember);
+        $request->session()->regenerate();
+
+        if ($user->role == 'admin') {
+            return redirect()->route('admin.dashboard');
+        }
+
+        return redirect()->route('dashboard');
     })->name('login.process');
 
-    /*
-    |--------------------------------------------------------------------------
-    | REGISTER PAGE
-    |--------------------------------------------------------------------------
-    */
-
     Route::get('/register', function () {
-
         return view('auth.register');
-
     })->name('register');
-
 });
 
 /*
@@ -96,164 +77,98 @@ Route::middleware('guest')->group(function () {
 | LOGOUT
 |--------------------------------------------------------------------------
 */
-
 Route::post('/logout', function (Request $request) {
-
     Auth::logout();
-
     $request->session()->invalidate();
-
     $request->session()->regenerateToken();
-
     return redirect('/login');
-
 })->middleware('auth')->name('logout');
 
 /*
 |--------------------------------------------------------------------------
-| AUTHENTICATED PAGES
+| ROUTE YANG MEMERLUKAN LOGIN + PREVENT BACK
 |--------------------------------------------------------------------------
 */
+Route::middleware(['auth', 'prevent.back'])->group(function () {
 
-Route::middleware('auth')->group(function () {
+    // DASHBOARD STAFF
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    /*
-    |--------------------------------------------------------------------------
-    | DASHBOARD
-    |--------------------------------------------------------------------------
-    */
+    // DASHBOARD ADMIN
+    Route::get('/admin/dashboard', [AdminDashboardController::class, 'index'])->name('admin.dashboard');
 
-    Route::get('/dashboard', function () {
+    // =============================================================
+    // DATA STAFF (LENGKAP)
+    // =============================================================
+    Route::get('/staff', [StaffController::class, 'index'])->name('staff');
+    Route::get('/staff/tambah', function () {
+        return view('admin.tambah_staff');
+    })->name('staff.create');
+    Route::post('/staff', [StaffController::class, 'store'])->name('staff.store');
+    Route::delete('/staff/{id}', [StaffController::class, 'destroy'])->name('staff.destroy'); // PERBAIKAN: tambah route hapus
+    Route::get('/staff/{staff}/edit', [StaffController::class, 'edit'])->name('staff.edit');
+    Route::put('/staff/{staff}', [StaffController::class, 'update'])->name('staff.update');
+    // =============================================================
+    // VAN SALES
+    // =============================================================
+    Route::get('/vansales', [VanSalesController::class, 'index'])->name('vansales');
+    Route::post('/vansales', [VanSalesController::class, 'store'])->name('vansales.store');
+    Route::put('/vansales/{id}', [VanSalesController::class, 'update'])->name('vansales.update');
+    Route::delete('/vansales/{id}', [VanSalesController::class, 'destroy'])->name('vansales.destroy');
 
-        return view('layout.dashboard');
+    // LAPORAN VAN SALES PDF
+    Route::get('/vansales/laporan', [VanSalesController::class, 'laporan'])->name('vansales.laporan');
+    Route::get('/vansales/pdf-harian', [BarangKeluarDistribusiController::class, 'pdfHarian'])->name('vansales.pdf.harian');
 
-    })->name('dashboard');
+    // =============================================================
+    // STOK GUDANG (STAFF)
+    // =============================================================
+    Route::get('/stok-gudang', [StokController::class, 'index'])->name('stok');
 
-    /*
-    |--------------------------------------------------------------------------
-    | MASTER DATA
-    |--------------------------------------------------------------------------
-    */
+    // =============================================================
+    // ADMIN STOK (khusus admin)
+    // =============================================================
+    Route::get('/admin/stok', [StokController::class, 'adminIndex'])->name('admin.stok');
 
-    /*
-    |--------------------------------------------------------------------------
-    | VAN SALES
-    |--------------------------------------------------------------------------
-    */
+    // =============================================================
+    // BARANG MASUK PABRIK
+    // =============================================================
+    Route::get('/barang-masuk/pabrik', [BarangMasukPabrikController::class, 'index'])->name('barang.masuk.pabrik');
+    Route::post('/barang-masuk/pabrik', [BarangMasukPabrikController::class, 'store'])->name('barang.masuk.pabrik.store');
 
-    Route::get(
-        '/vansales',
-        [VanSalesController::class, 'index']
-    )->name('vansales');
+    // =============================================================
+    // BARANG MASUK VAN SALES
+    // =============================================================
+    Route::get('/barang-masuk/van-sales', [BarangMasukVanSalesController::class, 'index'])->name('barang.masuk.vansales');
+    Route::post('/barang-masuk/van-sales', [BarangMasukVanSalesController::class, 'store'])->name('barang.masuk.vansales.store');
 
-    Route::post(
-        '/vansales',
-        [VanSalesController::class, 'store']
-    )->name('vansales.store');
+    // =============================================================
+    // BARANG KELUAR DISTRIBUSI
+    // =============================================================
+    Route::get('/barang-keluar/distribusi', [BarangKeluarDistribusiController::class, 'index'])->name('barang.keluar.distribusi');
+    Route::post('/barang-keluar/distribusi', [BarangKeluarDistribusiController::class, 'store'])->name('barang.keluar.distribusi.store');
+    Route::get('/barang-keluar/distribusi/cetak/{id}', [BarangKeluarDistribusiController::class, 'cetak'])->name('barang.keluar.distribusi.cetak');
 
-    Route::put(
-        '/vansales/{id}',
-        [VanSalesController::class, 'update']
-    )->name('vansales.update');
+    // =============================================================
+    // BARANG KELUAR PABRIK
+    // =============================================================
+    Route::get('/barang-keluar/pabrik', [BarangKeluarPabrikController::class, 'index'])->name('barang.keluar.pabrik');
+    Route::post('/barang-keluar/pabrik', [BarangKeluarPabrikController::class, 'store'])->name('barang.keluar.pabrik.store');
 
-    Route::delete(
-        '/vansales/{id}',
-        [VanSalesController::class, 'destroy']
-    )->name('vansales.destroy');
-
-    /*
-    |--------------------------------------------------------------------------
-    | STOK GUDANG
-    |--------------------------------------------------------------------------
-    */
-
-    Route::get(
-        '/stok-gudang',
-        [StokController::class, 'index']
-    )->name('stok');
-
-    /*
-    |--------------------------------------------------------------------------
-    | BARANG MASUK
-    |--------------------------------------------------------------------------
-    */
-
-    /*
-    |--------------------------------------------------------------------------
-    | BARANG MASUK DARI PABRIK
-    |--------------------------------------------------------------------------
-    */
-
-    Route::get(
-        '/barang-masuk/pabrik',
-        [BarangMasukPabrikController::class, 'index']
-    )->name('barang.masuk.pabrik');
-
-    Route::post(
-        '/barang-masuk/pabrik',
-        [BarangMasukPabrikController::class, 'store']
-    )->name('barang.masuk.pabrik.store');
-
-    /*
-    |--------------------------------------------------------------------------
-    | BARANG MASUK DARI VAN SALES
-    |--------------------------------------------------------------------------
-    */
-
-    Route::get(
-        '/barang-masuk/van-sales',
-        [BarangMasukVanSalesController::class, 'index']
-    )->name('barang.masuk.vansales');
-
-    Route::post(
-        '/barang-masuk/van-sales',
-        [BarangMasukVanSalesController::class, 'store']
-    )->name('barang.masuk.vansales.store');
-
-    /*
-    |--------------------------------------------------------------------------
-    | BARANG KELUAR
-    |--------------------------------------------------------------------------
-    */
-
-    /*
-    |--------------------------------------------------------------------------
-    | BARANG KELUAR DISTRIBUSI
-    |--------------------------------------------------------------------------
-    */
-
-    Route::get(
-        '/barang-keluar/distribusi',
-        [BarangKeluarDistribusiController::class, 'index']
-    )->name('barang.keluar.distribusi');
-
-    Route::post(
-        '/barang-keluar/distribusi',
-        [BarangKeluarDistribusiController::class, 'store']
-    )->name('barang.keluar.distribusi.store');
-
-    /*
-    |--------------------------------------------------------------------------
-    | KIRIM GALON KOSONG KE PABRIK
-    |--------------------------------------------------------------------------
-    */
-
-    Route::get('/barang-keluar/pabrik', function () {
-
-        return view('layout.barang_keluar_pabrik');
-
-    })->name('barang.keluar.pabrik');
-
-    /*
-    |--------------------------------------------------------------------------
-    | TRIP VAN SALES
-    |--------------------------------------------------------------------------
-    */
-
+    // =============================================================
+    // TRIP VAN SALES
+    // =============================================================
     Route::get('/trip-vansales', function () {
-
         return view('layout.trip_vansales');
-
     })->name('trip.vansales');
 
+    // =============================================================
+    // HISTORI DISTRIBUSI (ADMIN)
+    // =============================================================
+    Route::get('/admin/distribusi', [DistribusiController::class, 'index'])->name('admin.distribusi');
+
+// LAPORAN PENJUALAN VAN SALES
+Route::get('/laporan-van-sales', [LaporanVanSalesController::class, 'index'])->name('laporan.van-sales');
+Route::post('/laporan-van-sales', [LaporanVanSalesController::class, 'index'])->name('laporan.van-sales.update'); // <-- beri nama
+Route::get('/laporan-van-sales/export', [LaporanVanSalesController::class, 'export'])->name('laporan.van-sales.export');
 });

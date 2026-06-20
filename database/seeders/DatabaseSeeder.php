@@ -2,24 +2,76 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+
+use App\Models\User;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
     /**
      * Seed the application's database.
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        User::create([
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+            /*
+            |--------------------------------------------------------------------------
+            | DATA ADMIN
+            |--------------------------------------------------------------------------
+            */
+
+            'nama' => 'Administrator',
+
+            'nik' => 'ADM001',
+
+            'email' => 'admin@system.com',
+
+            'password' => Hash::make('admin123'),
+
+            'role' => 'admin',
+
+            'jabatan' => 'Administrator Sistem',
+
+            'umur' => 30,
+
+            'alamat' => 'Batam',
+
+            'no_hp' => '081234567890',
+
+            'status' => 'Aktif',
+
+        ]);
+
+        User::create([
+
+            /*
+            |--------------------------------------------------------------------------
+            | DATA STAFF GUDANG
+            |--------------------------------------------------------------------------
+            */
+
+            'nama' => 'Staff Gudang',
+
+            'nik' => 'STF001',
+
+            'email' => 'staff@system.com',
+
+            'password' => Hash::make('staff123'),
+
+            'role' => 'staff',
+
+            'jabatan' => 'Staff Gudang',
+
+            'umur' => 25,
+
+            'alamat' => 'Batam',
+
+            'no_hp' => '081298765432',
+
+            'status' => 'Aktif',
+
         ]);
     }
 }

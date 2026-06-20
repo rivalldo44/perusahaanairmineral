@@ -3,31 +3,72 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-
 use App\Models\BarangKeluarDistribusi;
 use App\Models\Stok;
+use App\Models\VanSales;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class BarangKeluarDistribusiController extends Controller
 {
     /*
     |--------------------------------------------------------------------------
-    | HALAMAN
+    | HALAMAN DISTRIBUSI
     |--------------------------------------------------------------------------
     */
 
     public function index()
     {
-        $data = BarangKeluarDistribusi::latest()->get();
+        /*
+        |--------------------------------------------------------------------------
+        | DATA DISTRIBUSI
+        |--------------------------------------------------------------------------
+        */
 
-        return view(
-            'layout.barang_keluar_distribusi',
-            compact('data')
-        );
+        $distribusi = BarangKeluarDistribusi::with('vanSales')->latest()->get();
+
+        /*
+        |--------------------------------------------------------------------------
+        | DATA VAN SALES
+        |--------------------------------------------------------------------------
+        */
+
+        $supir = VanSales::where('status', 'Aktif')->orderBy('nama_driver')->get();
+
+        /*
+        |--------------------------------------------------------------------------
+        | DATA STOK
+        |--------------------------------------------------------------------------
+        */
+
+        $stok = Stok::first();
+
+        /*
+        |--------------------------------------------------------------------------
+        | JIKA STOK BELUM ADA
+        |--------------------------------------------------------------------------
+        */
+
+        if (!$stok) {
+            $stok = Stok::create([
+                'galon_isi'         => 0,
+                'galon_kosong'      => 0,
+                'galon_rusak'       => 0,
+                'galon_merek_lain'  => 0,
+            ]);
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | VIEW
+        |--------------------------------------------------------------------------
+        */
+
+        return view('layout.barang_keluar_distribusi', compact('distribusi', 'supir', 'stok'));
     }
 
     /*
     |--------------------------------------------------------------------------
-    | SIMPAN DISTRIBUSI
+    | SIMPAN DISTRIBUSI (DENGAN VALIDASI TRIP UNIK PER HARI)
     |--------------------------------------------------------------------------
     */
 
@@ -35,51 +76,54 @@ class BarangKeluarDistribusiController extends Controller
     {
         /*
         |--------------------------------------------------------------------------
-        | VALIDASI
+        | VALIDASI DASAR
         |--------------------------------------------------------------------------
         */
 
         $request->validate([
-
-            'surat_jalan'       => 'required',
-            'nama_supir'        => 'required',
-            'no_bp'             => 'required',
-            'trip'              => 'required',
-
-            'jumlah_galon'      => 'required|numeric|min:1',
-
-            'jam_keberangkatan' => 'required',
-
+            'van_sales_id'       => 'required',
+            'surat_jalan'        => 'required',
+            'trip'               => 'required',
+            'jumlah_galon'       => 'required|numeric|min:1',
+            'jam_keberangkatan'  => 'required',
         ]);
 
         /*
         |--------------------------------------------------------------------------
-        | CEK STOK
+        | CEK APAKAH TRIP SUDAH ADA UNTUK VAN SALES YANG SAMA PADA HARI INI
+        |--------------------------------------------------------------------------
+        */
+
+        $existingTrip = BarangKeluarDistribusi::where('van_sales_id', $request->van_sales_id)
+            ->where('trip', $request->trip)
+            ->whereDate('created_at', now()->toDateString())
+            ->exists();
+
+        if ($existingTrip) {
+            // Ambil trip tertinggi yang sudah digunakan hari ini
+            $maxTrip = BarangKeluarDistribusi::where('van_sales_id', $request->van_sales_id)
+                ->whereDate('created_at', now()->toDateString())
+                ->max('trip');
+
+            $nextTrip = $maxTrip ? $maxTrip + 1 : 1;
+
+            return back()->with('error', "Van sales ini sudah memiliki trip nomor {$request->trip} pada hari ini. Silakan gunakan trip {$nextTrip}.");
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | AMBIL & VALIDASI STOK
         |--------------------------------------------------------------------------
         */
 
         $stok = Stok::first();
 
         if (!$stok) {
-
-            return back()->with(
-                'error',
-                'Data stok tidak ditemukan'
-            );
+            return back()->with('error', 'Data stok tidak ditemukan');
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | CEK STOK MENCUKUPI
-        |--------------------------------------------------------------------------
-        */
-
         if ($stok->galon_isi < $request->jumlah_galon) {
-
-            return back()->with(
-                'error',
-                'Stok galon isi tidak mencukupi'
-            );
+            return back()->with('error', 'Stok galon isi tidak mencukupi');
         }
 
         /*
@@ -89,17 +133,12 @@ class BarangKeluarDistribusiController extends Controller
         */
 
         BarangKeluarDistribusi::create([
-
-            'surat_jalan'       => $request->surat_jalan,
-            'nama_supir'        => $request->nama_supir,
-            'no_bp'             => $request->no_bp,
-
-            'trip'              => $request->trip,
-
-            'jumlah_galon'      => $request->jumlah_galon,
-
-            'jam_keberangkatan' => $request->jam_keberangkatan,
-
+            'van_sales_id'       => $request->van_sales_id,
+            'surat_jalan'        => $request->surat_jalan,
+            'trip'               => $request->trip,
+            'jumlah_galon'       => $request->jumlah_galon,
+            'jam_keberangkatan'  => $request->jam_keberangkatan,
+            'status'             => 'Berangkat',
         ]);
 
         /*
@@ -108,10 +147,7 @@ class BarangKeluarDistribusiController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $stok->decrement(
-            'galon_isi',
-            $request->jumlah_galon
-        );
+        $stok->decrement('galon_isi', $request->jumlah_galon);
 
         /*
         |--------------------------------------------------------------------------
@@ -119,11 +155,51 @@ class BarangKeluarDistribusiController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        return redirect()
-            ->route('barang.keluar.distribusi')
-            ->with(
-                'success',
-                'Distribusi berhasil disimpan'
-            );
+        return redirect()->route('barang.keluar.distribusi')
+            ->with('success', 'Distribusi berhasil disimpan');
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | CETAK SURAT JALAN
+    |--------------------------------------------------------------------------
+    */
+
+    public function cetak($id)
+    {
+        $distribusi = BarangKeluarDistribusi::with('vanSales')->findOrFail($id);
+        $pdf = Pdf::loadView('pdf.surat_jalan', compact('distribusi'));
+        return $pdf->download('surat-jalan-' . $distribusi->surat_jalan . '.pdf');
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | PDF LAPORAN HARIAN VAN SALES
+    |--------------------------------------------------------------------------
+    */
+
+    public function pdfHarian(Request $request)
+    {
+        $request->validate([
+            'van_sales_id' => 'required',
+            'tanggal'      => 'required|date',
+        ]);
+
+        $vanSales = VanSales::findOrFail($request->van_sales_id);
+        $data = BarangKeluarDistribusi::with('vanSales')
+            ->where('van_sales_id', $request->van_sales_id)
+            ->whereDate('created_at', $request->tanggal)
+            ->get();
+
+        $totalGalon = $data->sum('jumlah_galon');
+
+        $pdf = Pdf::loadView('pdf.laporan_harian_vansales', [
+            'data'        => $data,
+            'vanSales'    => $vanSales,
+            'totalGalon'  => $totalGalon,
+            'tanggal'     => $request->tanggal,
+        ]);
+
+        return $pdf->download('laporan-harian-' . $vanSales->nama_driver . '.pdf');
     }
 }

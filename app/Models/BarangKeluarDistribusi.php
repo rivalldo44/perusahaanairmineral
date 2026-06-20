@@ -10,12 +10,45 @@ class BarangKeluarDistribusi extends Model
 
     protected $fillable = [
 
+        'van_sales_id',
+
         'surat_jalan',
-        'nama_supir',
-        'no_bp',
+
         'trip',
+
         'jumlah_galon',
+
         'jam_keberangkatan',
 
+        'status',
+
     ];
+
+    /*
+    |--------------------------------------------------------------------------
+    | RELASI VAN SALES
+    |--------------------------------------------------------------------------
+    */
+
+    public function vanSales()
+    {
+        return $this->belongsTo(
+            VanSales::class,
+            'van_sales_id'
+        );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | RELASI RETUR
+    |--------------------------------------------------------------------------
+    */
+
+    public function retur()
+    {
+        return $this->hasOne(
+            BarangMasukVanSales::class,
+            'barang_keluar_id'
+        );
+    }
 }

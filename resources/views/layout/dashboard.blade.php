@@ -6,6 +6,7 @@
 <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-8">
 
     <div>
+
         <h1 class="text-3xl lg:text-4xl font-bold text-slate-800">
             Dashboard Gudang
         </h1>
@@ -15,8 +16,9 @@
         </p>
 
         <p class="text-slate-400 text-sm mt-1">
-            Jumat, 8 Mei 2026
+            {{ now()->translatedFormat('l, d F Y') }}
         </p>
+
     </div>
 
     <!-- INFO -->
@@ -29,7 +31,9 @@
             </p>
 
             <h3 class="text-3xl font-bold text-slate-800 mt-2">
-                12
+
+                {{ $totalVanSales }}
+
             </h3>
 
         </div>
@@ -37,11 +41,13 @@
         <div class="bg-white px-5 py-4 rounded-3xl shadow-sm border border-slate-100 min-w-[170px]">
 
             <p class="text-slate-500 text-sm">
-                Trip Hari Ini
+                Total Stok
             </p>
 
             <h3 class="text-3xl font-bold text-slate-800 mt-2">
-                28
+
+                {{ number_format($galonIsi + $galonKosong) }}
+
             </h3>
 
         </div>
@@ -49,6 +55,17 @@
     </div>
 
 </div>
+
+<!-- PERINGATAN STOK MINIM (Galon Isi < 1000) -->
+@if(isset($isStokMinim) && $isStokMinim)
+    <div class="bg-red-100 border-l-4 border-red-600 text-red-700 p-4 mb-6 rounded-lg shadow-sm flex items-start gap-3" role="alert">
+        <i data-lucide="alert-triangle" class="w-6 h-6 text-red-600 flex-shrink-0"></i>
+        <div>
+            <p class="font-semibold">⚠️ Stok Gudang Sudah Minim!</p>
+            <p class="text-sm">Stok galon isi saat ini <strong>{{ number_format($stokGalon) }}</strong> < 1000. Segera lakukan pemesanan ke pabrik.</p>
+        </div>
+    </div>
+@endif
 
 <!-- CARD STOK -->
 <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6 mb-10">
@@ -75,11 +92,13 @@
         </p>
 
         <h2 class="text-4xl font-bold mt-2 text-slate-800">
-            12,450
+
+            {{ number_format($galonIsi) }}
+
         </h2>
 
         <p class="text-green-500 text-sm mt-3 font-medium">
-            +12% dari kemarin
+            Data realtime gudang
         </p>
 
     </div>
@@ -106,11 +125,13 @@
         </p>
 
         <h2 class="text-4xl font-bold mt-2 text-slate-800">
-            4,320
+
+            {{ number_format($galonKosong) }}
+
         </h2>
 
         <p class="text-green-500 text-sm mt-3 font-medium">
-            +5% dari kemarin
+            Data realtime gudang
         </p>
 
     </div>
@@ -137,11 +158,13 @@
         </p>
 
         <h2 class="text-4xl font-bold mt-2 text-slate-800">
-            58
+
+            {{ number_format($galonRusak) }}
+
         </h2>
 
         <p class="text-red-500 text-sm mt-3 font-medium">
-            +3 galon hari ini
+            Perlu pengecekan gudang
         </p>
 
     </div>
@@ -168,18 +191,20 @@
         </p>
 
         <h2 class="text-4xl font-bold mt-2 text-slate-800">
-            142
+
+            {{ number_format($galonMerekLain) }}
+
         </h2>
 
         <p class="text-orange-500 text-sm mt-3 font-medium">
-            Perlu pengecekan
+            Menunggu pengembalian
         </p>
 
     </div>
 
 </div>
 
-<!-- QUICK ACTION -->
+<!-- QUICK ACTION (HITAM BOLD) -->
 <div class="mb-10">
 
     <div class="flex items-center justify-between mb-5">
@@ -193,62 +218,62 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
 
         <a href="{{ route('barang.masuk.pabrik') }}"
-           class="bg-gradient-to-r from-blue-600 to-cyan-500 text-white p-6 rounded-3xl text-left shadow-lg hover:scale-[1.02] transition">
+           class="block bg-white rounded-3xl p-6 shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-1 border border-slate-100">
 
-            <i data-lucide="factory" class="w-10 h-10 mb-5"></i>
-
-            <h3 class="text-xl font-semibold">
-                Barang Masuk
-            </h3>
-
-            <p class="text-white/80 mt-1">
-                Input stok dari pabrik
-            </p>
+            <div class="flex flex-col gap-4">
+                <div class="w-14 h-14 rounded-2xl bg-slate-100 flex items-center justify-center">
+                    <i data-lucide="factory" class="w-7 h-7 text-black stroke-[2.5]"></i>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold text-black">Barang Masuk</h3>
+                    <p class="text-slate-500 text-sm mt-1">Input stok dari pabrik</p>
+                </div>
+            </div>
 
         </a>
 
         <a href="{{ route('barang.masuk.vansales') }}"
-           class="bg-gradient-to-r from-emerald-500 to-green-600 text-white p-6 rounded-3xl text-left shadow-lg hover:scale-[1.02] transition">
+           class="block bg-white rounded-3xl p-6 shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-1 border border-slate-100">
 
-            <i data-lucide="rotate-ccw" class="w-10 h-10 mb-5"></i>
-
-            <h3 class="text-xl font-semibold">
-                Retur Van Sales
-            </h3>
-
-            <p class="text-white/80 mt-1">
-                Input galon kembali
-            </p>
+            <div class="flex flex-col gap-4">
+                <div class="w-14 h-14 rounded-2xl bg-slate-100 flex items-center justify-center">
+                    <i data-lucide="rotate-ccw" class="w-7 h-7 text-black stroke-[2.5]"></i>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold text-black">Retur Van Sales</h3>
+                    <p class="text-slate-500 text-sm mt-1">Input galon kembali</p>
+                </div>
+            </div>
 
         </a>
 
         <a href="{{ route('barang.keluar.distribusi') }}"
-           class="bg-gradient-to-r from-orange-500 to-amber-500 text-white p-6 rounded-3xl text-left shadow-lg hover:scale-[1.02] transition">
+           class="block bg-white rounded-3xl p-6 shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-1 border border-slate-100">
 
-            <i data-lucide="truck" class="w-10 h-10 mb-5"></i>
-
-            <h3 class="text-xl font-semibold">
-                Distribusi
-            </h3>
-
-            <p class="text-white/80 mt-1">
-                Pengeluaran galon isi
-            </p>
+            <div class="flex flex-col gap-4">
+                <div class="w-14 h-14 rounded-2xl bg-slate-100 flex items-center justify-center">
+                    <i data-lucide="truck" class="w-7 h-7 text-black stroke-[2.5]"></i>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold text-black">Distribusi</h3>
+                    <p class="text-slate-500 text-sm mt-1">Pengeluaran galon isi</p>
+                </div>
+            </div>
 
         </a>
 
-        <a href="#"
-           class="bg-gradient-to-r from-red-500 to-rose-500 text-white p-6 rounded-3xl text-left shadow-lg hover:scale-[1.02] transition">
+        <a href="{{ route('barang.keluar.pabrik') }}"
+           class="block bg-white rounded-3xl p-6 shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-1 border border-slate-100">
 
-            <i data-lucide="undo-2" class="w-10 h-10 mb-5"></i>
-
-            <h3 class="text-xl font-semibold">
-                Kirim Pabrik
-            </h3>
-
-            <p class="text-white/80 mt-1">
-                Kirim galon kosong
-            </p>
+            <div class="flex flex-col gap-4">
+                <div class="w-14 h-14 rounded-2xl bg-slate-100 flex items-center justify-center">
+                    <i data-lucide="undo-2" class="w-7 h-7 text-black stroke-[2.5]"></i>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold text-black">Kirim Pabrik</h3>
+                    <p class="text-slate-500 text-sm mt-1">Kirim galon kosong</p>
+                </div>
+            </div>
 
         </a>
 
@@ -256,134 +281,11 @@
 
 </div>
 
-<!-- TABLE -->
+<!-- STATUS -->
 <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
 
     <!-- AKTIVITAS -->
-    <div class="xl:col-span-2 bg-white rounded-3xl p-6 shadow-sm border border-slate-100 overflow-x-auto">
-
-        <div class="flex items-center justify-between mb-6">
-
-            <h2 class="text-2xl font-bold text-slate-800">
-                Aktivitas Hari Ini
-            </h2>
-
-        </div>
-
-        <table class="w-full min-w-[700px]">
-
-            <thead>
-
-                <tr class="border-b border-slate-100 text-slate-500 text-left">
-
-                    <th class="pb-4 font-medium">
-                        Jam
-                    </th>
-
-                    <th class="pb-4 font-medium">
-                        Aktivitas
-                    </th>
-
-                    <th class="pb-4 font-medium">
-                        Supir
-                    </th>
-
-                    <th class="pb-4 font-medium">
-                        Status
-                    </th>
-
-                </tr>
-
-            </thead>
-
-            <tbody class="text-slate-700">
-
-                <tr class="border-b border-slate-100 hover:bg-slate-50 transition">
-
-                    <td class="py-5">
-                        08:00
-                    </td>
-
-                    <td>
-                        Distribusi galon isi
-                    </td>
-
-                    <td>
-                        Andi Saputra
-                    </td>
-
-                    <td>
-
-                        <span class="bg-green-100 text-green-600 px-3 py-1 rounded-full text-sm font-medium">
-
-                            Berangkat
-
-                        </span>
-
-                    </td>
-
-                </tr>
-
-                <tr class="border-b border-slate-100 hover:bg-slate-50 transition">
-
-                    <td class="py-5">
-                        10:20
-                    </td>
-
-                    <td>
-                        Barang masuk dari pabrik
-                    </td>
-
-                    <td>
-                        -
-                    </td>
-
-                    <td>
-
-                        <span class="bg-blue-100 text-blue-600 px-3 py-1 rounded-full text-sm font-medium">
-
-                            Diterima
-
-                        </span>
-
-                    </td>
-
-                </tr>
-
-                <tr class="hover:bg-slate-50 transition">
-
-                    <td class="py-5">
-                        14:00
-                    </td>
-
-                    <td>
-                        Retur galon kosong
-                    </td>
-
-                    <td>
-                        Budi
-                    </td>
-
-                    <td>
-
-                        <span class="bg-orange-100 text-orange-600 px-3 py-1 rounded-full text-sm font-medium">
-
-                            Kembali
-
-                        </span>
-
-                    </td>
-
-                </tr>
-
-            </tbody>
-
-        </table>
-
-    </div>
-
-    <!-- STATUS -->
-    <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
+    <div class="xl:col-span-2 bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
 
         <div class="flex items-center justify-between mb-6">
 
@@ -395,42 +297,23 @@
 
         <div class="space-y-5">
 
-            <div class="bg-red-50 border border-red-100 rounded-2xl p-4">
+            <div class="bg-blue-50 border border-blue-100 rounded-2xl p-4">
 
                 <div class="flex items-start gap-3">
 
-                    <i data-lucide="alert-circle" class="w-6 h-6 text-red-500"></i>
+                    <i data-lucide="warehouse" class="w-6 h-6 text-blue-500"></i>
 
                     <div>
 
-                        <h3 class="font-semibold text-red-700">
-                            Galon Rusak Bertambah
+                        <h3 class="font-semibold text-blue-700">
+                            Stok Galon Isi
                         </h3>
 
-                        <p class="text-red-500 text-sm mt-1">
-                            Ada penambahan 3 galon rusak hari ini.
-                        </p>
+                        <p class="text-blue-500 text-sm mt-1">
 
-                    </div>
+                            Total stok tersedia:
+                            {{ number_format($galonIsi) }} galon
 
-                </div>
-
-            </div>
-
-            <div class="bg-orange-50 border border-orange-100 rounded-2xl p-4">
-
-                <div class="flex items-start gap-3">
-
-                    <i data-lucide="package-x" class="w-6 h-6 text-orange-500"></i>
-
-                    <div>
-
-                        <h3 class="font-semibold text-orange-700">
-                            Merek Lain Menumpuk
-                        </h3>
-
-                        <p class="text-orange-500 text-sm mt-1">
-                            Segera lakukan pengembalian ke supplier.
                         </p>
 
                     </div>
@@ -443,21 +326,101 @@
 
                 <div class="flex items-start gap-3">
 
-                    <i data-lucide="badge-check" class="w-6 h-6 text-green-500"></i>
+                    <i data-lucide="package-check" class="w-6 h-6 text-green-500"></i>
 
                     <div>
 
                         <h3 class="font-semibold text-green-700">
-                            Distribusi Stabil
+                            Galon Kosong
                         </h3>
 
                         <p class="text-green-500 text-sm mt-1">
-                            Semua trip berjalan normal hari ini.
+
+                            Total galon kosong:
+                            {{ number_format($galonKosong) }} galon
+
                         </p>
 
                     </div>
 
                 </div>
+
+            </div>
+
+            <div class="bg-red-50 border border-red-100 rounded-2xl p-4">
+
+                <div class="flex items-start gap-3">
+
+                    <i data-lucide="alert-circle" class="w-6 h-6 text-red-500"></i>
+
+                    <div>
+
+                        <h3 class="font-semibold text-red-700">
+                            Galon Rusak
+                        </h3>
+
+                        <p class="text-red-500 text-sm mt-1">
+
+                            Total galon rusak:
+                            {{ number_format($galonRusak) }} galon
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- INFO -->
+    <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
+
+        <div class="flex items-center justify-between mb-6">
+
+            <h2 class="text-2xl font-bold text-slate-800">
+                Informasi Sistem
+            </h2>
+
+        </div>
+
+        <div class="space-y-4">
+
+            <div class="bg-slate-50 rounded-2xl p-4">
+
+                <p class="text-slate-500 text-sm">
+                    Total Van Sales
+                </p>
+
+                <h3 class="text-3xl font-bold text-slate-800 mt-2">
+
+                    {{ $totalVanSales }}
+
+                </h3>
+
+            </div>
+
+            <div class="bg-slate-50 rounded-2xl p-4">
+
+                <p class="text-slate-500 text-sm">
+                    Total Semua Stok
+                </p>
+
+                <h3 class="text-3xl font-bold text-slate-800 mt-2">
+
+                    {{
+                        number_format(
+                            $galonIsi +
+                            $galonKosong +
+                            $galonRusak +
+                            $galonMerekLain
+                        )
+                    }}
+
+                </h3>
 
             </div>
 

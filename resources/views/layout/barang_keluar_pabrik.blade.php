@@ -1,374 +1,442 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+@extends('layout.app')
 
-    <title>Kirim Galon ke Pabrik</title>
+@section('content')
 
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+<!-- HEADER (hitam bold) -->
+<div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-8">
 
-    <!-- FONT -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <div>
 
-    <!-- ICON -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+        <h1 class="text-3xl lg:text-4xl font-extrabold text-black">
+            Kirim Galon ke Pabrik
+        </h1>
 
-</head>
+        <p class="text-black font-medium mt-2 text-base lg:text-lg">
+            Pengiriman galon kosong, rusak, dan merek lain kembali ke pabrik
+        </p>
 
-<body class="bg-slate-100 font-[Poppins]">
-
-<div class="flex min-h-screen">
-
-    <!-- OVERLAY -->
-    <div id="overlay"
-         class="fixed inset-0 bg-black/40 z-40 hidden lg:hidden backdrop-blur-sm">
     </div>
 
-    <!-- SIDEBAR -->
-    <aside id="sidebar"
-           class="fixed lg:static top-0 left-0 z-50 w-72 h-screen bg-gradient-to-b from-blue-950 via-blue-900 to-blue-800 text-white flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-all duration-300 shadow-2xl overflow-y-auto">
+</div>
+
+<!-- ALERT SUCCESS -->
+@if(session('success'))
+
+    <div class="mb-6 bg-green-100 border border-green-300 text-green-700 px-5 py-4 rounded-2xl">
+
+        {{ session('success') }}
+
+    </div>
+
+@endif
+
+<!-- ALERT ERROR -->
+@if(session('error'))
+
+    <div class="mb-6 bg-red-100 border border-red-300 text-red-700 px-5 py-4 rounded-2xl">
+
+        {{ session('error') }}
+
+    </div>
+
+@endif
+
+<!-- VALIDATION -->
+@if ($errors->any())
+
+    <div class="mb-6 bg-red-100 border border-red-300 text-red-700 px-5 py-4 rounded-2xl">
+
+        <ul class="list-disc ml-5">
+
+            @foreach ($errors->all() as $error)
+
+                <li>{{ $error }}</li>
+
+            @endforeach
+
+        </ul>
+
+    </div>
+
+@endif
+
+<!-- CARD STOK (3 kolom: galon kosong, rusak, merek lain) -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+
+    <!-- Stok Galon Kosong -->
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-md p-6">
+
+        <div class="flex items-center justify-between">
+
+            <div>
+
+                <p class="text-black font-bold text-lg">
+                    Stok Galon Kosong
+                </p>
+
+                <h2 class="text-4xl font-extrabold text-black mt-2">
+
+                    {{ number_format($stok->galon_kosong) }}
+
+                    <span class="text-2xl font-bold text-black">
+                        Galon
+                    </span>
+
+                </h2>
+
+            </div>
+
+            <div class="w-16 h-16 rounded-2xl bg-slate-100 flex items-center justify-center">
+
+                <i data-lucide="package" class="w-8 h-8 text-black stroke-[2.5]"></i>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Stok Galon Rusak -->
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-md p-6">
+
+        <div class="flex items-center justify-between">
+
+            <div>
+
+                <p class="text-black font-bold text-lg">
+                    Stok Galon Rusak
+                </p>
+
+                <h2 class="text-4xl font-extrabold text-black mt-2">
+
+                    {{ number_format($stok->galon_rusak) }}
+
+                    <span class="text-2xl font-bold text-black">
+                        Galon
+                    </span>
+
+                </h2>
+
+            </div>
+
+            <div class="w-16 h-16 rounded-2xl bg-slate-100 flex items-center justify-center">
+
+                <i data-lucide="alert-triangle" class="w-8 h-8 text-black stroke-[2.5]"></i>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Stok Galon Merek Lain -->
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-md p-6">
+
+        <div class="flex items-center justify-between">
+
+            <div>
+
+                <p class="text-black font-bold text-lg">
+                    Stok Galon Merek Lain
+                </p>
+
+                <h2 class="text-4xl font-extrabold text-black mt-2">
+
+                    {{ number_format($stok->galon_merek_lain) }}
+
+                    <span class="text-2xl font-bold text-black">
+                        Galon
+                    </span>
+
+                </h2>
+
+            </div>
+
+            <div class="w-16 h-16 rounded-2xl bg-slate-100 flex items-center justify-center">
+
+                <i data-lucide="archive" class="w-8 h-8 text-black stroke-[2.5]"></i>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- FORM -->
+<div class="bg-white rounded-3xl shadow-sm border border-slate-100 p-6 lg:p-8 mb-8">
+
+    <div class="flex items-center justify-between mb-8">
 
         <div>
 
-            <!-- BRAND -->
-            <div class="px-8 py-10 border-b border-blue-700/40">
+            <h2 class="text-2xl font-bold text-slate-800">
+                Form Pengiriman ke Pabrik
+            </h2>
 
-                <div class="flex items-center gap-4">
+            <p class="text-slate-500 mt-1">
+                Input data pengiriman galon kosong, rusak, dan merek lain
+            </p>
 
-                    <div class="w-14 h-14 rounded-2xl bg-white/10 flex items-center justify-center">
+        </div>
 
-                        <i data-lucide="droplets" class="w-8 h-8 text-cyan-300"></i>
+        <div class="hidden lg:flex w-16 h-16 rounded-2xl bg-slate-100 items-center justify-center">
 
-                    </div>
+            <i data-lucide="factory" class="w-8 h-8 text-black stroke-[2.5]"></i>
 
-                    <div>
+        </div>
 
-                        <h1 class="text-3xl font-bold">
-                            SI Distribusi
-                        </h1>
+    </div>
 
-                        <p class="text-blue-200 text-lg">
-                            Air Mineral
-                        </p>
+    <form action="{{ route('barang.keluar.pabrik.store') }}"
+          method="POST">
 
-                    </div>
+        @csrf
 
-                </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+
+            <!-- SURAT JALAN -->
+            <div>
+
+                <label class="block text-black font-bold mb-3">
+                    Nomor Surat Jalan
+                </label>
+
+                <input type="text"
+                       name="surat_jalan"
+                       value="{{ old('surat_jalan') }}"
+                       placeholder="Masukkan surat jalan"
+                       class="w-full bg-slate-100 border border-slate-200 rounded-2xl px-5 py-4 outline-none focus:ring-2 focus:ring-black text-black font-medium">
 
             </div>
 
-            <!-- MENU -->
-            <div class="px-5 py-8 space-y-3">
+            <!-- NOMOR BP -->
+            <div>
 
-                <a href="{{ route('dashboard') }}"
-                   class="flex items-center gap-4 px-5 py-4 rounded-2xl text-lg font-medium hover:bg-white/10 transition">
+                <label class="block text-black font-bold mb-3">
+                    Nomor BP Kendaraan
+                </label>
 
-                    <i data-lucide="layout-dashboard"></i>
+                <input type="text"
+                       name="no_bp"
+                       value="{{ old('no_bp') }}"
+                       placeholder="Contoh BP 1234 XX"
+                       class="w-full bg-slate-100 border border-slate-200 rounded-2xl px-5 py-4 outline-none focus:ring-2 focus:ring-black text-black font-medium">
 
-                    Dashboard
+            </div>
 
-                </a>
+            <!-- SUPIR -->
+            <div>
 
-                <a href="{{ route('vansales') }}"
-                   class="flex items-center gap-4 px-5 py-4 rounded-2xl text-lg font-medium hover:bg-white/10 transition">
+                <label class="block text-black font-bold mb-3">
+                    Nama Supir
+                </label>
 
-                    <i data-lucide="truck"></i>
+                <input type="text"
+                       name="nama_supir"
+                       value="{{ old('nama_supir') }}"
+                       placeholder="Masukkan nama supir"
+                       class="w-full bg-slate-100 border border-slate-200 rounded-2xl px-5 py-4 outline-none focus:ring-2 focus:ring-black text-black font-medium">
 
-                    Van Sales
+            </div>
 
-                </a>
+            <!-- JUMLAH GALON KOSONG -->
+            <div>
 
-                <a href="{{ route('stok') }}"
-                   class="flex items-center gap-4 px-5 py-4 rounded-2xl text-lg font-medium hover:bg-white/10 transition">
+                <label class="block text-black font-bold mb-3">
+                    Jumlah Galon Kosong
+                </label>
 
-                    <i data-lucide="warehouse"></i>
+                <input type="number"
+                       name="jumlah_galon"
+                       value="{{ old('jumlah_galon') }}"
+                       placeholder="Masukkan jumlah galon kosong"
+                       class="w-full bg-slate-100 border border-slate-200 rounded-2xl px-5 py-4 outline-none focus:ring-2 focus:ring-black text-black font-medium">
 
-                    Stok Gudang
+            </div>
 
-                </a>
+            <!-- GALON RUSAK -->
+            <div>
 
-                <!-- ACTIVE -->
-                <a href="{{ route('barang.keluar.pabrik') }}"
-                   class="flex items-center gap-4 bg-gradient-to-r from-blue-500 to-cyan-400 px-5 py-4 rounded-2xl text-lg font-semibold shadow-lg">
+                <label class="block text-black font-bold mb-3">
+                    Jumlah Galon Rusak
+                </label>
 
-                    <i data-lucide="undo-2"></i>
+                <input type="number"
+                       name="galon_rusak"
+                       value="{{ old('galon_rusak', 0) }}"
+                       placeholder="Masukkan jumlah galon rusak"
+                       class="w-full bg-slate-100 border border-slate-200 rounded-2xl px-5 py-4 outline-none focus:ring-2 focus:ring-black text-black font-medium">
 
-                    Kirim ke Pabrik
+            </div>
 
-                </a>
+            <!-- GALON MEREK LAIN -->
+            <div>
+
+                <label class="block text-black font-bold mb-3">
+                    Jumlah Galon Merek Lain
+                </label>
+
+                <input type="number"
+                       name="galon_merek_lain"
+                       value="{{ old('galon_merek_lain', 0) }}"
+                       placeholder="Masukkan jumlah galon merek lain"
+                       class="w-full bg-slate-100 border border-slate-200 rounded-2xl px-5 py-4 outline-none focus:ring-2 focus:ring-black text-black font-medium">
+
+            </div>
+
+            <!-- JAM -->
+            <div>
+
+                <label class="block text-black font-bold mb-3">
+                    Jam Pengiriman
+                </label>
+
+                <input type="time"
+                       name="jam_pengiriman"
+                       value="{{ old('jam_pengiriman') }}"
+                       class="w-full bg-slate-100 border border-slate-200 rounded-2xl px-5 py-4 outline-none focus:ring-2 focus:ring-black text-black font-medium">
+
+            </div>
+
+            <!-- STAFF -->
+            <div>
+
+                <label class="block text-black font-bold mb-3">
+                    Staff pemeriksa
+                </label>
+
+                <input type="text"
+                       name="staff_gudang"
+                       value="{{ old('staff_gudang') }}"
+                       placeholder="Nama staff"
+                       class="w-full bg-slate-100 border border-slate-200 rounded-2xl px-5 py-4 outline-none focus:ring-2 focus:ring-black text-black font-medium">
 
             </div>
 
         </div>
 
-        <!-- USER -->
-        <div class="p-6 border-t border-blue-700/40">
+        <!-- TOMBOL KONFIRMASI -->
+        <div class="mt-8 flex justify-end">
 
-            <div class="bg-white/10 rounded-2xl p-4 flex items-center gap-4">
+            <button type="submit"
+                    class="bg-white border-2 border-black text-black font-bold px-8 py-4 rounded-2xl flex items-center gap-3 hover:bg-black hover:text-white transition duration-300 shadow-md">
 
-                <div class="w-14 h-14 rounded-full bg-gradient-to-br from-cyan-400 to-blue-500 flex items-center justify-center text-xl font-bold">
+                <i data-lucide="check-circle" class="w-5 h-5"></i>
 
-                    AD
+                Konfirmasi Pengiriman
 
-                </div>
-
-                <div>
-
-                    <h2 class="font-semibold text-lg">
-                        Administrator
-                    </h2>
-
-                    <p class="text-blue-200 text-sm">
-                        admin@system.com
-                    </p>
-
-                </div>
-
-            </div>
+            </button>
 
         </div>
 
-    </aside>
+    </form>
 
-    <!-- MAIN -->
-    <main class="flex-1 min-w-0">
+</div>
 
-        <!-- TOPBAR -->
-        <header class="bg-white border-b sticky top-0 z-30">
+<!-- TABLE RIWAYAT -->
+<div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
 
-            <div class="flex items-center justify-between px-5 lg:px-10 py-5">
+    <div class="p-6 border-b border-slate-100">
 
-                <div class="flex items-center gap-4">
+        <h2 class="text-2xl font-bold text-black">
+            Riwayat Pengiriman ke Pabrik
+        </h2>
 
-                    <button id="menuBtn"
-                            class="lg:hidden w-11 h-11 rounded-xl bg-slate-100 flex items-center justify-center">
+    </div>
 
-                        <i data-lucide="menu" class="w-6 h-6"></i>
+    <div class="overflow-x-auto">
 
-                    </button>
+        <table class="w-full min-w-[1000px]">
 
-                    <div>
+            <thead class="bg-slate-50 border-y border-slate-200">
 
-                        <h1 class="text-2xl lg:text-4xl font-bold text-slate-800">
-                            Kirim Galon ke Pabrik
-                        </h1>
+                <tr>
 
-                        <p class="text-slate-500 text-sm lg:text-lg mt-1">
-                            Pengiriman galon kosong kembali ke pabrik
-                        </p>
+                    <th class="text-left px-6 py-5 text-black font-bold">No</th>
+                    <th class="text-left px-6 py-5 text-black font-bold">Tanggal</th>
+                    <th class="text-left px-6 py-5 text-black font-bold">Surat Jalan</th>
+                    <th class="text-left px-6 py-5 text-black font-bold">Nomor BP</th>
+                    <th class="text-left px-6 py-5 text-black font-bold">Supir</th>
+                    <th class="text-left px-6 py-5 text-black font-bold">Gal. Kosong</th>
+                    <th class="text-left px-6 py-5 text-black font-bold">Gal. Rusak</th>
+                    <th class="text-left px-6 py-5 text-black font-bold">Gal. Merek Lain</th>
+                    <th class="text-left px-6 py-5 text-black font-bold">Jam</th>
+                    <th class="text-left px-6 py-5 text-black font-bold">Staff pemeriksa</th>
 
-                    </div>
+                </tr>
 
-                </div>
+            </thead>
 
-            </div>
+            <tbody>
 
-        </header>
+                @forelse($data as $item)
 
-        <!-- CONTENT -->
-        <section class="p-5 lg:p-10">
+                    <tr class="border-b hover:bg-slate-50 transition">
 
-            <!-- FORM -->
-            <div class="bg-white rounded-3xl shadow-sm border border-slate-100 p-8 mb-8">
+                        <td class="px-6 py-5 text-black">
+                            {{ $loop->iteration }}
+                        </td>
 
-                <div class="flex items-center justify-between mb-8">
+                        <td class="px-6 py-5 text-black">
+                            {{ $item->created_at->format('d M Y') }}
+                        </td>
 
-                    <div>
+                        <td class="px-6 py-5 text-black">
+                            {{ $item->surat_jalan }}
+                        </td>
 
-                        <h2 class="text-2xl font-bold text-slate-800">
-                            Form Pengiriman ke Pabrik
-                        </h2>
+                        <td class="px-6 py-5 text-black">
+                            {{ $item->no_bp }}
+                        </td>
 
-                        <p class="text-slate-500 mt-1">
-                            Input data pengiriman galon kosong
-                        </p>
+                        <td class="px-6 py-5 font-bold text-black">
+                            {{ $item->nama_supir }}
+                        </td>
 
-                    </div>
+                        <td class="px-6 py-5 font-bold text-black">
+                            {{ number_format($item->jumlah_galon) }}
+                        </td>
 
-                    <div class="hidden lg:flex w-16 h-16 rounded-2xl bg-orange-100 items-center justify-center">
+                        <td class="px-6 py-5 font-bold text-black">
+                            {{ number_format($item->galon_rusak ?? 0) }}
+                        </td>
 
-                        <i data-lucide="factory" class="w-8 h-8 text-orange-600"></i>
+                        <td class="px-6 py-5 font-bold text-black">
+                            {{ number_format($item->galon_merek_lain ?? 0) }}
+                        </td>
 
-                    </div>
+                        <td class="px-6 py-5 text-black">
+                            {{ $item->jam_pengiriman }}
+                        </td>
 
-                </div>
+                        <td class="px-6 py-5 text-black">
+                            {{ $item->staff_gudang }}
+                        </td>
 
-                <form action="#" method="POST">
+                    </tr>
 
-                    @csrf
+                @empty
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                    <tr>
 
-                        <!-- SURAT JALAN -->
-                        <div>
+                        <td colspan="10"
+                            class="text-center py-10 text-slate-400">
 
-                            <label class="block text-slate-700 font-medium mb-3">
-                                Nomor Surat Jalan
-                            </label>
+                            Belum ada data pengiriman
 
-                            <input type="text"
-                                   placeholder="Masukkan surat jalan"
-                                   class="w-full bg-slate-100 border border-slate-200 rounded-2xl px-5 py-4 outline-none focus:ring-2 focus:ring-blue-500">
+                        </td>
 
-                        </div>
+                    </tr>
 
-                        <!-- NOMOR BP -->
-                        <div>
+                @endforelse
 
-                            <label class="block text-slate-700 font-medium mb-3">
-                                Nomor BP Kendaraan
-                            </label>
+            </tbody>
 
-                            <input type="text"
-                                   placeholder="Contoh BP 1234 XX"
-                                   class="w-full bg-slate-100 border border-slate-200 rounded-2xl px-5 py-4 outline-none focus:ring-2 focus:ring-blue-500">
+        </table>
 
-                        </div>
-
-                        <!-- SUPIR -->
-                        <div>
-
-                            <label class="block text-slate-700 font-medium mb-3">
-                                Nama Supir
-                            </label>
-
-                            <input type="text"
-                                   placeholder="Masukkan nama supir"
-                                   class="w-full bg-slate-100 border border-slate-200 rounded-2xl px-5 py-4 outline-none focus:ring-2 focus:ring-blue-500">
-
-                        </div>
-
-                        <!-- JUMLAH -->
-                        <div>
-
-                            <label class="block text-slate-700 font-medium mb-3">
-                                Jumlah Galon Kosong
-                            </label>
-
-                            <input type="number"
-                                   placeholder="Masukkan jumlah galon"
-                                   class="w-full bg-slate-100 border border-slate-200 rounded-2xl px-5 py-4 outline-none focus:ring-2 focus:ring-blue-500">
-
-                        </div>
-
-                        <!-- JAM -->
-                        <div>
-
-                            <label class="block text-slate-700 font-medium mb-3">
-                                Jam Pengiriman
-                            </label>
-
-                            <input type="time"
-                                   class="w-full bg-slate-100 border border-slate-200 rounded-2xl px-5 py-4 outline-none focus:ring-2 focus:ring-blue-500">
-
-                        </div>
-
-                        <!-- STAFF -->
-                        <div>
-
-                            <label class="block text-slate-700 font-medium mb-3">
-                                Staff Gudang
-                            </label>
-
-                            <input type="text"
-                                   placeholder="Nama staff"
-                                   class="w-full bg-slate-100 border border-slate-200 rounded-2xl px-5 py-4 outline-none focus:ring-2 focus:ring-blue-500">
-
-                        </div>
-
-                    </div>
-
-                    <!-- BUTTON -->
-                    <div class="mt-8 flex justify-end">
-
-                        <button type="submit"
-                                class="bg-gradient-to-r from-orange-500 to-amber-500 hover:scale-[1.02] transition text-white px-8 py-4 rounded-2xl font-semibold flex items-center gap-3 shadow-lg">
-
-                            <i data-lucide="save"></i>
-
-                            Simpan Pengiriman
-
-                        </button>
-
-                    </div>
-
-                </form>
-
-            </div>
-
-            <!-- TABLE -->
-            <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
-
-                <div class="p-6 border-b border-slate-100">
-
-                    <h2 class="text-2xl font-bold text-slate-800">
-                        Riwayat Pengiriman ke Pabrik
-                    </h2>
-
-                </div>
-
-                <div class="overflow-x-auto">
-
-                    <table class="w-full min-w-[1000px]">
-
-                        <thead class="bg-slate-50 border-y border-slate-200">
-
-                        <tr>
-
-                            <th class="text-left px-6 py-5 text-slate-600 font-semibold">No</th>
-                            <th class="text-left px-6 py-5 text-slate-600 font-semibold">Tanggal</th>
-                            <th class="text-left px-6 py-5 text-slate-600 font-semibold">Surat Jalan</th>
-                            <th class="text-left px-6 py-5 text-slate-600 font-semibold">Nomor BP</th>
-                            <th class="text-left px-6 py-5 text-slate-600 font-semibold">Supir</th>
-                            <th class="text-left px-6 py-5 text-slate-600 font-semibold">Jumlah</th>
-                            <th class="text-left px-6 py-5 text-slate-600 font-semibold">Jam</th>
-                            <th class="text-left px-6 py-5 text-slate-600 font-semibold">Staff</th>
-
-                        </tr>
-
-                        </thead>
-
-                        <tbody>
-
-                        <tr class="border-b hover:bg-slate-50 transition">
-
-                            <td class="px-6 py-5">1</td>
-                            <td class="px-6 py-5">08 Mei 2026</td>
-                            <td class="px-6 py-5">SJ-PAB-001</td>
-                            <td class="px-6 py-5">BP 8123 XX</td>
-                            <td class="px-6 py-5 font-medium text-slate-800">Rahmat Hidayat</td>
-                            <td class="px-6 py-5">450 Galon</td>
-                            <td class="px-6 py-5">13:00</td>
-                            <td class="px-6 py-5">Budi</td>
-
-                        </tr>
-
-                        <tr class="border-b hover:bg-slate-50 transition">
-
-                            <td class="px-6 py-5">2</td>
-                            <td class="px-6 py-5">08 Mei 2026</td>
-                            <td class="px-6 py-5">SJ-PAB-002</td>
-                            <td class="px-6 py-5">BP 9090 YY</td>
-                            <td class="px-6 py-5 font-medium text-slate-800">Doni Saputra</td>
-                            <td class="px-6 py-5">320 Galon</td>
-                            <td class="px-6 py-5">15:30</td>
-                            <td class="px-6 py-5">Andi</td>
-
-                        </tr>
-
-                        </tbody>
-
-                    </table>
-
-                </div>
-
-            </div>
-
-        </section>
-
-    </main>
+    </div>
 
 </div>
 
@@ -376,25 +444,6 @@
 
     lucide.createIcons();
 
-    const sidebar = document.getElementById('sidebar');
-    const overlay = document.getElementById('overlay');
-    const menuBtn = document.getElementById('menuBtn');
-
-    menuBtn.addEventListener('click', () => {
-
-        sidebar.classList.toggle('-translate-x-full');
-        overlay.classList.toggle('hidden');
-
-    });
-
-    overlay.addEventListener('click', () => {
-
-        sidebar.classList.add('-translate-x-full');
-        overlay.classList.add('hidden');
-
-    });
-
 </script>
 
-</body>
-</html>
+@endsection

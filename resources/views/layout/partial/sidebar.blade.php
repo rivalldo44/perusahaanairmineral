@@ -1,5 +1,5 @@
 <aside id="sidebar"
-       class="fixed lg:static top-0 left-0 z-50 w-72 h-screen bg-gradient-to-b from-blue-950 via-blue-900 to-blue-800 text-white flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-all duration-300 shadow-2xl overflow-y-auto">
+       class="fixed lg:static top-0 left-0 z-50 w-72 min-h-screen bg-gradient-to-b from-blue-950 via-blue-900 to-blue-800 text-white flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-all duration-300 shadow-2xl overflow-y-auto">
 
     <div>
 
@@ -10,7 +10,8 @@
 
                 <div class="w-14 h-14 rounded-2xl bg-white/10 flex items-center justify-center backdrop-blur">
 
-                    <i data-lucide="droplets" class="w-8 h-8 text-cyan-300"></i>
+                    <i data-lucide="droplets"
+                       class="w-8 h-8 text-cyan-300"></i>
 
                 </div>
 
@@ -33,29 +34,16 @@
         <!-- MENU -->
         <div class="px-5 py-8 space-y-3">
 
+            <!-- DASHBOARD (sudah disamakan dengan menu lain) -->
             <a href="{{ route('dashboard') }}"
-               class="flex items-center gap-4 bg-gradient-to-r from-blue-500 to-cyan-400 px-5 py-4 rounded-2xl text-lg font-semibold shadow-lg shadow-blue-500/20">
+               class="flex items-center gap-4 px-5 py-4 rounded-2xl text-lg font-medium hover:bg-white/10 transition duration-300">
 
                 <i data-lucide="layout-dashboard"></i>
 
                 Dashboard
 
             </a>
-
-            <p class="text-blue-300 text-sm px-2 pt-5 pb-2 uppercase tracking-widest">
-                Master Data
-            </p>
-
-            <a href="{{ route('vansales') }}"
-               class="flex items-center gap-4 px-5 py-4 rounded-2xl text-lg font-medium hover:bg-white/10 transition duration-300">
-
-                <i data-lucide="truck"></i>
-
-                Van Sales
-
-            </a>
-
-            <a href="#"
+            <a href="{{ route('stok') }}"
                class="flex items-center gap-4 px-5 py-4 rounded-2xl text-lg font-medium hover:bg-white/10 transition duration-300">
 
                 <i data-lucide="warehouse"></i>
@@ -63,17 +51,12 @@
                 Stok Gudang
 
             </a>
-
-            <p class="text-blue-300 text-sm px-2 pt-5 pb-2 uppercase tracking-widest">
-                Barang Masuk
-            </p>
-
             <a href="{{ route('barang.masuk.pabrik') }}"
                class="flex items-center gap-4 px-5 py-4 rounded-2xl text-lg font-medium hover:bg-white/10 transition duration-300">
 
                 <i data-lucide="factory"></i>
 
-                Dari Pabrik
+                Barang masuk Dari Pabrik
 
             </a>
 
@@ -82,14 +65,11 @@
 
                 <i data-lucide="rotate-ccw"></i>
 
-                Dari Van Sales
+                pengembalian distribusi vansales
 
             </a>
 
-            <p class="text-blue-300 text-sm px-2 pt-5 pb-2 uppercase tracking-widest">
-                Barang Keluar
-            </p>
-
+            <!-- BARANG KELUAR -->
             <a href="{{ route('barang.keluar.distribusi') }}"
                class="flex items-center gap-4 px-5 py-4 rounded-2xl text-lg font-medium hover:bg-white/10 transition duration-300">
 
@@ -99,29 +79,38 @@
 
             </a>
 
+            <a href="{{ route('barang.keluar.pabrik') }}"
+               class="flex items-center gap-4 px-5 py-4 rounded-2xl text-lg font-medium hover:bg-white/10 transition duration-300">
+
+                <i data-lucide="undo-2"></i>
+
+                Kirim ke Pabrik
+
+            </a>
+
         </div>
 
     </div>
 
-    <!-- USER -->
-    <div class="p-6 border-t border-blue-700/40">
+    <!-- BOTTOM SECTION -->
+    <div>
+        <!-- FOOTER SIDEBAR -->
+        <div class="px-6 pb-6">
 
-        <div class="bg-white/10 rounded-2xl p-4 flex items-center gap-4 backdrop-blur">
+            <div class="bg-white/5 border border-white/10 rounded-2xl p-4 text-center backdrop-blur-sm">
 
-            <div class="w-14 h-14 rounded-full bg-gradient-to-br from-cyan-400 to-blue-500 flex items-center justify-center text-xl font-bold">
+                <p class="text-blue-100 text-sm font-semibold">
+                    SI Distribusi Air Mineral
+                </p>
 
-                AD
+                <p class="text-blue-300 text-xs mt-1">
+                    Sistem Informasi Distribusi & Gudang
+                </p>
 
-            </div>
+                <div class="h-px bg-white/10 my-3"></div>
 
-            <div>
-
-                <h2 class="font-semibold text-lg">
-                    Administrator
-                </h2>
-
-                <p class="text-blue-200 text-sm">
-                    admin@system.com
+                <p class="text-blue-400 text-xs">
+                    © {{ date('Y') }} All Rights Reserved
                 </p>
 
             </div>
