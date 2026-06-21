@@ -2,27 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BarangKeluarDistribusi;
 use App\Models\Stok;
 use App\Models\VanSales;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
     public function index()
     {
-        /*
-        |--------------------------------------------------------------------------
-        | AMBIL DATA STOK
-        |--------------------------------------------------------------------------
-        */
-
+        // ---- STOK ----
         $stok = Stok::first();
-
-        /*
-        |--------------------------------------------------------------------------
-        | JIKA STOK BELUM ADA, BUAT DEFAULT
-        |--------------------------------------------------------------------------
-        */
-
         if (!$stok) {
             $stok = Stok::create([
                 'galon_isi'         => 0,
@@ -31,38 +22,38 @@ class DashboardController extends Controller
                 'galon_merek_lain'  => 0,
             ]);
         }
-
-        /*
-        |--------------------------------------------------------------------------
-        | PERINGATAN STOK MINIM (Galon Isi < 1000)
-        |--------------------------------------------------------------------------
-        */
-
         $isStokMinim = $stok->galon_isi < 1000;
-        $stokGalon   = $stok->galon_isi;
 
-        /*
-        |--------------------------------------------------------------------------
-        | TOTAL VAN SALES
-        |--------------------------------------------------------------------------
-        */
-
+        // ---- TOTAL VAN SALES ----
         $totalVanSales = VanSales::count();
 
-        /*
-        |--------------------------------------------------------------------------
-        | KIRIM DATA KE VIEW
-        |--------------------------------------------------------------------------
-        */
+        // ---- RIWAYAT DISTRIBUSI HARI INI ----
+        $today = Carbon::today();
+        $riwayatHariIni = BarangKeluarDistribusi::with('vanSales')
+            ->whereDate('created_at', $today)
+            ->orderBy('jam_keberangkatan', 'desc')
+            ->get();
+
+        // ---- NOTIFIKASI (status != Selesai && >= 3 jam sejak created_at) ----
+        $now = Carbon::now();
+        $notifikasi = BarangKeluarDistribusi::with('vanSales')
+            ->whereDate('created_at', $today)
+            ->where('status', '!=', 'Selesai')
+            ->get()
+            ->filter(function ($item) use ($now) {
+                return $now->diffInHours($item->created_at) >= 3;
+            });
 
         return view('layout.dashboard', [
-            'galonIsi'        => $stok->galon_isi,
-            'galonKosong'     => $stok->galon_kosong,
-            'galonRusak'      => $stok->galon_rusak,
-            'galonMerekLain'  => $stok->galon_merek_lain,
-            'totalVanSales'   => $totalVanSales,
-            'isStokMinim'     => $isStokMinim,   // tambahan
-            'stokGalon'       => $stokGalon,     // tambahan
+            'galonIsi'         => $stok->galon_isi,
+            'galonKosong'      => $stok->galon_kosong,
+            'galonRusak'       => $stok->galon_rusak,
+            'galonMerekLain'   => $stok->galon_merek_lain,
+            'totalVanSales'    => $totalVanSales,
+            'isStokMinim'      => $isStokMinim,
+            'stokGalon'        => $stok->galon_isi,
+            'riwayatHariIni'   => $riwayatHariIni,
+            'notifikasi'       => $notifikasi,
         ]);
     }
 }

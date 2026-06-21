@@ -9,7 +9,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
 </head>
-<body class="bg-slate-100 font-[Poppins]">   {{-- Hapus overflow-x-hidden --}}
+<body class="bg-slate-100 font-[Poppins]">
 
 <div class="flex min-h-screen">
 
@@ -28,22 +28,45 @@
                 </div>
             </div>
             <div class="p-5 space-y-3">
-                <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-4 bg-gradient-to-r from-blue-500 to-cyan-400 px-5 py-4 rounded-2xl font-semibold shadow-lg">
+                <!-- DASHBOARD -->
+                <a href="{{ route('admin.dashboard') }}"
+                   class="flex items-center gap-4 px-5 py-4 rounded-2xl transition
+                          {{ request()->routeIs('admin.dashboard') ? 'bg-gradient-to-r from-blue-500 to-cyan-400 font-semibold shadow-lg' : 'hover:bg-white/10' }}">
                     <i data-lucide="layout-dashboard"></i> Dashboard
                 </a>
-                <a href="{{ route('staff') }}" class="flex items-center gap-4 px-5 py-4 rounded-2xl hover:bg-white/10 transition">
+
+                <!-- DATA STAFF -->
+                <a href="{{ route('staff') }}"
+                   class="flex items-center gap-4 px-5 py-4 rounded-2xl transition
+                          {{ request()->routeIs('staff') ? 'bg-gradient-to-r from-blue-500 to-cyan-400 font-semibold shadow-lg' : 'hover:bg-white/10' }}">
                     <i data-lucide="users"></i> Data Staff
                 </a>
-                <a href="{{ route('vansales') }}" class="flex items-center gap-4 px-5 py-4 rounded-2xl hover:bg-white/10 transition">
+
+                <!-- VAN SALES -->
+                <a href="{{ route('vansales') }}"
+                   class="flex items-center gap-4 px-5 py-4 rounded-2xl transition
+                          {{ request()->routeIs('vansales') ? 'bg-gradient-to-r from-blue-500 to-cyan-400 font-semibold shadow-lg' : 'hover:bg-white/10' }}">
                     <i data-lucide="truck"></i> Van Sales
                 </a>
-                <a href="{{ route('stok') }}" class="flex items-center gap-4 px-5 py-4 rounded-2xl hover:bg-white/10 transition">
+
+                <!-- STOK GUDANG -->
+                <a href="{{ route('stok') }}"
+                   class="flex items-center gap-4 px-5 py-4 rounded-2xl transition
+                          {{ request()->routeIs('stok') ? 'bg-gradient-to-r from-blue-500 to-cyan-400 font-semibold shadow-lg' : 'hover:bg-white/10' }}">
                     <i data-lucide="warehouse"></i> Stok Gudang
                 </a>
-                <a href="{{ route('admin.distribusi') }}" class="flex items-center gap-4 px-5 py-4 rounded-2xl hover:bg-white/10 transition">
+
+                <!-- DISTRIBUSI -->
+                <a href="{{ route('admin.distribusi') }}"
+                   class="flex items-center gap-4 px-5 py-4 rounded-2xl transition
+                          {{ request()->routeIs('admin.distribusi') ? 'bg-gradient-to-r from-blue-500 to-cyan-400 font-semibold shadow-lg' : 'hover:bg-white/10' }}">
                     <i data-lucide="send"></i> Distribusi
                 </a>
-                <a href="{{ route('laporan.van-sales') }}" class="flex items-center gap-4 px-5 py-4 rounded-2xl hover:bg-white/10 transition">
+
+                <!-- LAPORAN -->
+                <a href="{{ route('laporan.van-sales') }}"
+                   class="flex items-center gap-4 px-5 py-4 rounded-2xl transition
+                          {{ request()->routeIs('laporan.van-sales') ? 'bg-gradient-to-r from-blue-500 to-cyan-400 font-semibold shadow-lg' : 'hover:bg-white/10' }}">
                     <i data-lucide="file-text"></i> Laporan
                 </a>
             </div>
@@ -75,8 +98,8 @@
         </div>
     </aside>
 
-    <!-- MAIN CONTENT - BISA SCROLL HORIZONTAL -->
-    <main class="flex-1 p-8 overflow-y-auto overflow-x-auto">   {{-- Tambah overflow-x-auto --}}
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 p-8 overflow-y-auto overflow-x-auto">
         <!-- HEADER -->
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-8">
             <div>
@@ -144,7 +167,6 @@
                 <h2 class="text-2xl font-bold text-slate-800">Data Van Sales</h2>
                 <p class="text-slate-500 mt-1">Daftar driver van sales aktif</p>
             </div>
-            <!-- Wrapper tabel dengan overflow-x-auto -->
             <div class="overflow-x-auto">
                 <table class="w-full min-w-[1200px]">
                     <thead class="bg-slate-50 border-y border-slate-200">
